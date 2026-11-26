@@ -1,6 +1,9 @@
 import { Component, signal, AfterViewInit, OnDestroy, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import * as Cesium from 'cesium';
+import { TravelMemoryService, TravelMemory } from './services/travel-memory';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 interface SavedPlace {
   id: string;
@@ -11,7 +14,7 @@ interface SavedPlace {
 }
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, CommonModule, FormsModule],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -57,19 +60,7 @@ protected savedPlaces = signal<SavedPlace[]>([]);
        infoBox: false,
     });
 
-    const storedPlaces = localStorage.getItem(
-  'travelsphere-saved-places',
-);
-
-const places: SavedPlace[] = storedPlaces
-  ? JSON.parse(storedPlaces)
-  : [];
-
-this.savedPlaces.set(places);
-
-for (const place of places) {
-  this.addSavedPlaceMarker(place);
-}
+   this.restoreMemoryMarkers();
 
 
     this.viewer.scene.globe.tileLoadProgressEvent.addEventListener(
@@ -87,25 +78,7 @@ this.viewer.camera.flyTo({
 });
 
     
-const parisMarker = this.viewer.entities.add({
-  name: 'Paris, France',
-  position: Cesium.Cartesian3.fromDegrees(2.3522, 48.8566),
-  point: {
-    pixelSize: 12,
-    color: Cesium.Color.BLUE,
-    outlineColor: Cesium.Color.WHITE,
-    outlineWidth: 2,
-  },
-  label: {
-    text: 'Paris',
-    font: '16px sans-serif',
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-    pixelOffset: new Cesium.Cartesian2(0, -22),
-  },
-});
+
 
 const berlinMarker = this.viewer.entities.add({
   name: 'Berlin, Germany',
@@ -137,14 +110,7 @@ const handler = new Cesium.ScreenSpaceEventHandler(
 handler.setInputAction((event: { position: Cesium.Cartesian2 }) => {
   const pickedObject = this.viewer?.scene.pick(event.position);
 
-if (pickedObject?.id === parisMarker) {
-  this.selectedCity.set('Paris');
-  this.selectedMemoryKey.set('paris');
-  this.clickedCoordinates.set(null);
-  this.clickedPlace.set(null);
-  this.loadMemory();
-  return;
-}
+
 
 if (pickedObject?.id === berlinMarker) {
   this.selectedCity.set('Berlin');
@@ -169,20 +135,22 @@ if (
     (p) => p.id === placeId,
   );
 
-  if (place) {
-    this.selectedMemoryKey.set(place.id);
-    this.selectedCity.set(place.name);
+ if (place) {
+  this.selectedMemoryKey.set(`database-${place.id}`);
+  this.selectedCity.set(place.name);
 
-    this.selectedLatitude.set(place.latitude);
-    this.selectedLongitude.set(place.longitude);
+  this.selectedLatitude.set(place.latitude);
+  this.selectedLongitude.set(place.longitude);
 
-    this.clickedCoordinates.set(
-      `Latitude: ${place.latitude.toFixed(4)}, Longitude: ${place.longitude.toFixed(4)}`,
-    );
+  this.clickedCoordinates.set(
+    `Latitude: ${place.latitude.toFixed(4)}, Longitude: ${place.longitude.toFixed(4)}`,
+  );
 
-    this.clickedPlace.set(place.name);
-    this.loadMemory();
-  }
+  this.clickedPlace.set(place.name);
+
+  this.memoryText.set(place.memory);
+  this.savedMemory.set(place.memory);
+}
 
   return;
 }
@@ -344,6 +312,26 @@ this.selectedCity.set(placeName);
   });
 }
 
+private restoreMemoryMarkers(): void {
+  if (!this.viewer) {
+    return;
+  }
+
+  const places: SavedPlace[] = this.memories.map((memory) => ({
+    id: String(memory.id),
+    name: memory.placeName,
+    latitude: memory.latitude,
+    longitude: memory.longitude,
+    memory: memory.memoryText
+  }));
+
+  this.savedPlaces.set(places);
+
+  for (const place of places) {
+    this.addSavedPlaceMarker(place);
+  }
+}
+
 protected saveMemory(): void {
   const memory = this.memoryText().trim();
   const key = this.selectedMemoryKey();
@@ -407,8 +395,27 @@ protected closeCityCard(): void {
 }
 
 
+memories: TravelMemory[] = [];
+
+  newPlaceName = '';
+  newLatitude: number | null = null;
+  newLongitude: number | null = null;
+  newMemoryText = '';
+
+constructor(private travelMemoryService: TravelMemoryService) {}
+
 ngOnInit(): void {
-  this.loadMemory();
+  this.travelMemoryService.getMemories().subscribe({
+    next: (data) => {
+      this.memories = data;
+      this.restoreMemoryMarkers();
+
+      console.log('Travel memories loaded:', data);
+    },
+    error: (error) => {
+      console.error('Could not load travel memories:', error);
+    }
+  });
 }
 
 private loadMemory(): void {

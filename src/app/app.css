@@ -78,7 +78,7 @@
 .intro h1,
 .gradient-title {
   margin: 0;
-  font-size: clamp(21px, 2.4vw, 31px);
+  font-size: clamp(40px, 2.4vw, 56px);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.8px;
@@ -136,6 +136,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
 }
 
 #cesiumContainer .cesium-viewer,
@@ -170,20 +172,24 @@
   z-index: 10;
   top: 18px;
   right: 18px;
-  width: min(340px, calc(100% - 36px));
+  width: min(360px, calc(100% - 36px));
+  max-height: calc(100% - 36px);
+  overflow-y: auto;
   padding: 24px;
-  border: 1px solid rgba(56, 189, 248, 0.6);
-  border-radius: 18px;
-  background: rgba(7, 17, 38, 0.96);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(16px);
+  border: 1px solid rgba(215, 139, 255, 0.55);
+  border-radius: 20px;
+  background: rgba(9, 15, 35, 0.96);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    0 0 28px rgba(215, 139, 255, 0.12);
+  backdrop-filter: blur(18px);
 }
 
-.city-card h2 {
-  margin: 8px 0 12px;
-  color: #f0f7ff;
-  font-size: 24px;
-  line-height: 1.3;
+.city-card h2 span {
+  background: linear-gradient(90deg, #ff65b3, #d78bff, #83baff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .city-card h2 span {
@@ -252,11 +258,11 @@
 }
 
 .save-button {
-  padding: 11px 16px;
+  padding: 12px 16px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(90deg, #38bdf8, #3b82f6);
-  color: #061426;
+  background: linear-gradient(90deg, #ff65b3, #a77bff, #83baff);
+  color: white;
   font-weight: 800;
   cursor: pointer;
   transition: filter 0.2s ease, transform 0.2s ease;
@@ -387,4 +393,96 @@ footer {
     width: calc(100% - 20px);
     padding: 14px 16px;
   }
+}
+
+.travel-memories {
+  padding: 40px 20px;
+  color: white;
+}
+
+.travel-memories h2 {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.memory-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 15px auto;
+  max-width: 600px;
+}
+
+.memory-card h3 {
+  margin-top: 0;
+  color: #7dd3fc;
+}
+
+.travel-dashboard {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 95%;
+  max-width: 1800px;
+  margin: 30px auto;
+  align-items: start;
+}
+
+.map-column {
+  min-width: 0;
+}
+
+
+
+.memories-column {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .travel-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+.memory-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.memory-form input,
+.memory-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  font-size: 14px;
+}
+
+.memory-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.memory-form input::placeholder,
+.memory-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.memory-form button {
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ff65b3, #a77bff);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.memory-form button:hover {
+  opacity: 0.85;
 }
