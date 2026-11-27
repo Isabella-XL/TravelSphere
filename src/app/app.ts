@@ -58,6 +58,9 @@ protected savedPlaces = signal<SavedPlace[]>([]);
       navigationHelpButton: false,
        selectionIndicator: false,
        infoBox: false,
+
+       requestRenderMode: true,
+maximumRenderTimeChange: Infinity,
     });
 
    this.restoreMemoryMarkers();
@@ -80,25 +83,6 @@ this.viewer.camera.flyTo({
     
 
 
-const berlinMarker = this.viewer.entities.add({
-  name: 'Berlin, Germany',
-  position: Cesium.Cartesian3.fromDegrees(13.405, 52.52),
-  point: {
-    pixelSize: 12,
-    color: Cesium.Color.DODGERBLUE,
-    outlineColor: Cesium.Color.WHITE,
-    outlineWidth: 2,
-  },
-  label: {
-    text: 'Berlin',
-    font: '16px sans-serif',
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-    pixelOffset: new Cesium.Cartesian2(0, -22),
-  },
-});
 
 const handler = new Cesium.ScreenSpaceEventHandler(
   this.viewer.scene.canvas,
@@ -111,15 +95,6 @@ handler.setInputAction((event: { position: Cesium.Cartesian2 }) => {
   const pickedObject = this.viewer?.scene.pick(event.position);
 
 
-
-if (pickedObject?.id === berlinMarker) {
-  this.selectedCity.set('Berlin');
-  this.selectedMemoryKey.set('berlin');
-  this.clickedCoordinates.set(null);
-  this.clickedPlace.set(null);
-  this.loadMemory();
-  return;
-}
 
 const pickedEntity = pickedObject?.id;
 
@@ -313,10 +288,7 @@ this.selectedCity.set(placeName);
 }
 
 private restoreMemoryMarkers(): void {
-  if (!this.viewer) {
-    return;
-  }
-
+  // Convert database records into the format used by the globe.
   const places: SavedPlace[] = this.memories.map((memory) => ({
     id: String(memory.id),
     name: memory.placeName,
@@ -325,63 +297,110 @@ private restoreMemoryMarkers(): void {
     memory: memory.memoryText
   }));
 
+  // Keep the frontend list synchronized with the database.
   this.savedPlaces.set(places);
 
+  // The viewer might not exist yet.
+  // If it doesn't, ngAfterViewInit will call this method again.
+  if (!this.viewer) {
+    return;
+  }
+
+  // Add each database location to the globe.
   for (const place of places) {
     this.addSavedPlaceMarker(place);
   }
 }
 
 protected saveMemory(): void {
-  const memory = this.memoryText().trim();
-  const key = this.selectedMemoryKey();
 
-  if (!memory || !key) {
-    return;
-  }
+  console.log('Selected city:', this.selectedCity());
+console.log('Selected memory key:', this.selectedMemoryKey());
 
-  // Save the journal text.
-  localStorage.setItem(
-    `travelsphere-${key}-memory`,
-    memory,
-  );
-
-  this.savedMemory.set(memory);
-
-  // Paris and Berlin already have their own markers.
-  if (!key.startsWith('location-')) {
-    return;
-  }
-
+  const text = this.memoryText().trim();
+  const placeName = this.selectedCity();
   const latitude = this.selectedLatitude();
   const longitude = this.selectedLongitude();
+  const key = this.selectedMemoryKey();
 
-  if (latitude === null || longitude === null) {
+  if (
+    !text ||
+    !placeName ||
+    latitude === null ||
+    longitude === null ||
+    !key
+  ) {
+    console.warn('Missing memory or location information.');
     return;
   }
 
-  const place: SavedPlace = {
-    id: key,
-    name: this.selectedCity() ?? 'Saved location',
+  const memoryData = {
+    placeName,
     latitude,
     longitude,
-    memory,
+    memoryText: text
   };
 
-  // Add or update this saved place.
-  const places = [
-    ...this.savedPlaces().filter((p) => p.id !== key),
-    place,
+  // Existing database record: update it.
+  if (key.startsWith('database-')) {
+    const id = Number(key.replace('database-', ''));
+
+    this.travelMemoryService.updateMemory(id, memoryData).subscribe({
+      next: (saved) => {
+        this.updateSavedMemory(saved);
+        console.log('Memory updated:', saved);
+      },
+      error: (error) => {
+        console.error('Could not update memory:', error);
+      }
+    });
+
+    return;
+  }
+
+  // New location: create a database record.
+  this.travelMemoryService.addMemory(memoryData).subscribe({
+    next: (saved) => {
+      this.updateSavedMemory(saved);
+      console.log('New memory saved:', saved);
+    },
+    error: (error) => {
+      console.error('Could not save memory:', error);
+    }
+  });
+}
+
+private updateSavedMemory(saved: TravelMemory): void {
+  const place: SavedPlace = {
+    id: String(saved.id),
+    name: saved.placeName,
+    latitude: saved.latitude,
+    longitude: saved.longitude,
+    memory: saved.memoryText
+  };
+
+  // Update the in-memory database records.
+  this.memories = [
+    ...this.memories.filter(m => m.id !== saved.id),
+    saved
   ];
 
-  this.savedPlaces.set(places);
+  // Update the globe's saved-place list.
+  this.savedPlaces.set([
+    ...this.savedPlaces().filter(p => p.id !== place.id),
+    place
+  ]);
 
-  localStorage.setItem(
-    'travelsphere-saved-places',
-    JSON.stringify(places),
-  );
+  // Keep the actual database ID for future edits.
+  this.selectedMemoryKey.set(`database-${saved.id}`);
 
-  // Keep its marker visible on the globe.
+  this.selectedCity.set(saved.placeName);
+  this.selectedLatitude.set(saved.latitude);
+  this.selectedLongitude.set(saved.longitude);
+
+  this.memoryText.set(saved.memoryText);
+  this.savedMemory.set(saved.memoryText);
+
   this.addSavedPlaceMarker(place);
 }
 

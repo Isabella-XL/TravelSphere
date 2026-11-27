@@ -76,6 +76,28 @@ app.MapPost("/api/travelmemories", async (
     );
 });
 
+app.MapPut("/api/travelmemories/{id:int}", async (
+    int id,
+    TravelMemory updatedMemory,
+    TravelSphereContext db) =>
+{
+    var memory = await db.TravelMemories.FindAsync(id);
+
+    if (memory is null)
+    {
+        return Results.NotFound();
+    }
+
+    memory.PlaceName = updatedMemory.PlaceName;
+    memory.Latitude = updatedMemory.Latitude;
+    memory.Longitude = updatedMemory.Longitude;
+    memory.MemoryText = updatedMemory.MemoryText;
+
+    await db.SaveChangesAsync();
+
+    return Results.Ok(memory);
+});
+
 
 app.Run();
 

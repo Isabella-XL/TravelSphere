@@ -26,4 +26,15 @@ export class TravelMemoryService {
   addMemory(memory: Omit<TravelMemory, 'id'>): Observable<TravelMemory> {
   return this.http.post<TravelMemory>(this.apiUrl, memory);
 }
+
+updateMemory(
+  id: number,
+  memory: Omit<TravelMemory, 'id'>
+): Observable<TravelMemory> {
+  return this.http.put<TravelMemory>(
+    `${this.apiUrl}/${id}`,
+    memory
+  );
+}
+
 }
