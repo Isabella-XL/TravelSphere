@@ -13,6 +13,14 @@ interface SavedPlace {
   memory: string;
 }
 
+interface LocationSearchResult {
+  place_id: number;
+  name: string;
+  display_name: string;
+  lat: string;
+  lon: string;
+}
+
 @Component({
   imports: [RouterOutlet, CommonModule, FormsModule],
   selector: 'app-root',
@@ -37,6 +45,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 protected selectedLongitude = signal<number | null>(null);
 
 protected savedPlaces = signal<SavedPlace[]>([]);
+
+// Location search
+protected searchQuery = signal('');
+protected searchResults = signal<LocationSearchResult[]>([]);
+protected isSearching = signal(false);
+protected searchError = signal('');
 
   
   async ngAfterViewInit(): Promise<void> {
@@ -249,6 +263,125 @@ this.selectedCity.set(placeName);
 
 
   }
+
+  protected async searchLocations(event: Event): Promise<void> {
+  event.preventDefault();
+
+  const query = this.searchQuery().trim();
+
+  if (!query) {
+    this.searchResults.set([]);
+    return;
+  }
+
+  this.isSearching.set(true);
+  this.searchError.set('');
+  this.searchResults.set([]);
+
+  try {
+    const params = new URLSearchParams({
+      q: query,
+      format: 'jsonv2',
+      addressdetails: '1',
+      limit: '5'
+    });
+
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?${params}`
+    );
+
+    if (!response.ok) {
+      throw new Error('Location search failed.');
+    }
+
+    const data = await response.json();
+
+    const results: LocationSearchResult[] = data.map(
+      (place: any) => ({
+        ...place,
+        name: place.name || place.display_name.split(',')[0]
+      })
+    );
+
+    this.searchResults.set(results);
+
+    if (results.length === 0) {
+      this.searchError.set('No matching locations found.');
+    }
+
+  } catch (error) {
+    console.error('Location search error:', error);
+    this.searchError.set('Could not search locations. Please try again.');
+  } finally {
+    this.isSearching.set(false);
+  }
+}
+
+
+protected selectSearchResult(place: LocationSearchResult): void {
+  if (!this.viewer) {
+    return;
+  }
+
+  const latitude = Number(place.lat);
+  const longitude = Number(place.lon);
+
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    return;
+  }
+
+  const placeName = place.name || place.display_name;
+
+  this.selectedLatitude.set(latitude);
+  this.selectedLongitude.set(longitude);
+
+  this.selectedCity.set(placeName);
+  this.clickedPlace.set(placeName);
+
+  this.clickedCoordinates.set(
+    `Latitude: ${latitude.toFixed(4)}, Longitude: ${longitude.toFixed(4)}`
+  );
+
+  const locationKey =
+    `location-${latitude.toFixed(4)}-${longitude.toFixed(4)}`;
+
+  this.selectedMemoryKey.set(locationKey);
+
+  // Load any existing local draft for this location.
+  this.loadMemory();
+
+  // Remove the previous temporary marker.
+  if (this.selectedLocationMarker) {
+    this.viewer.entities.remove(this.selectedLocationMarker);
+  }
+
+  // Add a temporary marker for the searched location.
+  this.selectedLocationMarker = this.viewer.entities.add({
+    name: placeName,
+    position: Cesium.Cartesian3.fromDegrees(longitude, latitude),
+    point: {
+      pixelSize: 14,
+      color: Cesium.Color.YELLOW,
+      outlineColor: Cesium.Color.WHITE,
+      outlineWidth: 2
+    }
+  });
+
+  // Fly the globe to the selected location.
+  this.viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(
+      longitude,
+      latitude,
+      2000000
+    ),
+    duration: 1.5
+  });
+
+  // Close the dropdown. 
+  this.searchResults.set([]);
+  this.searchError.set('');
+  this.searchQuery.set(placeName);
+}
 
   private addSavedPlaceMarker(place: SavedPlace): void {
   if (!this.viewer) {

@@ -13,10 +13,53 @@
 
 <div class="travel-dashboard">
 
-  <!-- LEFT: Globe -->
+
   <div class="map-column">
   <section class="globe-panel">
     <div class="globe-wrapper">
+
+<div class="location-search">
+  <form (submit)="searchLocations($event)">
+    <input
+      type="text"
+      placeholder="Search for a city, country or landmark..."
+      class="search-input"
+      [value]="searchQuery()"
+      (input)="searchQuery.set($any($event.target).value)"
+      [disabled]="isSearching()"
+    />
+
+
+  </form>
+
+  @if (isSearching()) {
+    <div class="search-message">
+      Searching for locations...
+    </div>
+  }
+
+  @if (searchError()) {
+    <div class="search-message search-error">
+      {{ searchError() }}
+    </div>
+  }
+
+  @if (searchResults().length > 0) {
+    <div class="search-results">
+      @for (place of searchResults(); track place.place_id) {
+        <button
+          type="button"
+          class="search-result"
+          (click)="selectSearchResult(place)"
+        >
+          <strong>{{ place.name }}</strong>
+          <small>{{ place.display_name }}</small>
+        </button>
+      }
+    </div>
+  }
+</div>
+
   <div id="cesiumContainer" class="globe"></div>
 
   @if (isGlobeLoading()) {
