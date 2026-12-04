@@ -1,9 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using TravelSphere.Api.Data;
 using TravelSphere.Api.Models;
-
+using TravelSphere.Api.Options;
+using TravelSphere.Api.Services;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure Unsplash API options
+builder.Services.Configure<UnsplashOptions>(
+    builder.Configuration.GetSection(UnsplashOptions.SectionName));
+
 
 builder.Services.AddCors(options =>
 {
@@ -26,6 +33,19 @@ builder.Services.AddDbContext<TravelSphereContext>(options =>
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Register Unsplash photo service
+builder.Services.AddHttpClient<UnsplashPhotoService>(
+    (serviceProvider, httpClient) =>
+    {
+        var options = serviceProvider
+            .GetRequiredService<IOptions<UnsplashOptions>>()
+            .Value;
+
+        httpClient.BaseAddress = new Uri(options.BaseUrl);
+    });
+
+
+// Existing app configuration
 var app = builder.Build();
 
 app.UseCors("AllowAngular");
@@ -98,6 +118,32 @@ app.MapPut("/api/travelmemories/{id:int}", async (
     return Results.Ok(memory);
 });
 
+// Search destination photos
+app.MapGet("/api/photos/search", async (
+    string query,
+    UnsplashPhotoService photoService,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(query))
+    {
+        return Results.BadRequest("Search query is required.");
+    }
+
+    try
+    {
+        var photos = await photoService.SearchPhotosAsync(
+            query,
+            cancellationToken);
+
+        return Results.Ok(photos);
+    }
+    catch (HttpRequestException)
+    {
+        return Results.Problem(
+            "Unable to retrieve photos at the moment.",
+            statusCode: 502);
+    }
+});
 
 app.Run();
 

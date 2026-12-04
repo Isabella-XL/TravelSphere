@@ -4,6 +4,7 @@ import * as Cesium from 'cesium';
 import { TravelMemoryService, TravelMemory } from './services/travel-memory';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PhotoService, UnsplashPhoto } from './services/photo-service';
 
 interface SavedPlace {
   id: string;
@@ -51,6 +52,12 @@ protected searchQuery = signal('');
 protected searchResults = signal<LocationSearchResult[]>([]);
 protected isSearching = signal(false);
 protected searchError = signal('');
+
+protected isPhotoPanelOpen = signal(false);
+protected photoQuery = signal('');
+protected photos = signal<UnsplashPhoto[]>([]);
+protected isLoadingPhotos = signal(false);
+protected photoError = signal('');
 
   
   async ngAfterViewInit(): Promise<void> {
@@ -554,7 +561,10 @@ memories: TravelMemory[] = [];
   newLongitude: number | null = null;
   newMemoryText = '';
 
-constructor(private travelMemoryService: TravelMemoryService) {}
+constructor(
+  private travelMemoryService: TravelMemoryService,
+  private photoService: PhotoService
+) {}
 
 ngOnInit(): void {
   this.travelMemoryService.getMemories().subscribe({
@@ -590,4 +600,50 @@ private loadMemory(): void {
   ngOnDestroy(): void {
     this.viewer?.destroy();
   }
+
+  protected openPhotoPanel(): void {
+  this.isPhotoPanelOpen.set(true);
+
+  // Use the selected destination as the initial search.
+  const destination = this.selectedCity();
+
+  if (destination) {
+    this.photoQuery.set(destination);
+    this.searchDestinationPhotos();
+  }
+}
+
+protected closePhotoPanel(): void {
+  this.isPhotoPanelOpen.set(false);
+}
+
+protected searchDestinationPhotos(): void {
+  const query = this.photoQuery().trim();
+
+  if (!query) {
+    this.photos.set([]);
+    this.photoError.set('Please enter a destination.');
+    return;
+  }
+
+  this.isLoadingPhotos.set(true);
+  this.photoError.set('');
+
+  this.photoService.searchPhotos(query).subscribe({
+    next: (photos) => {
+      this.photos.set(photos);
+
+      if (photos.length === 0) {
+        this.photoError.set('No photos found for this destination.');
+      }
+
+      this.isLoadingPhotos.set(false);
+    },
+    error: (error) => {
+      console.error('Photo search error:', error);
+      this.photoError.set('Could not load photos. Please try again.');
+      this.isLoadingPhotos.set(false);
+    }
+  });
+}
 }
