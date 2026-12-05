@@ -4,6 +4,7 @@ using TravelSphere.Api.Models;
 using TravelSphere.Api.Options;
 using TravelSphere.Api.Services;
 using Microsoft.Extensions.Options;
+using TravelSphere.Api.Models.Photos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,7 +45,16 @@ builder.Services.AddHttpClient<UnsplashPhotoService>(
         httpClient.BaseAddress = new Uri(options.BaseUrl);
     });
 
+builder.Services.AddHttpClient<OpenAIService>(
+    httpClient =>
+    {
+        httpClient.BaseAddress =
+            new Uri("https://api.openai.com/v1/");
+    });
 
+builder.Services.Configure<OpenAIOptions>(
+    builder.Configuration.GetSection(OpenAIOptions.SectionName));
+    
 // Existing app configuration
 var app = builder.Build();
 
@@ -141,6 +151,38 @@ app.MapGet("/api/photos/search", async (
     {
         return Results.Problem(
             "Unable to retrieve photos at the moment.",
+            statusCode: 502);
+    }
+});
+
+app.MapGet("/api/insights", async (
+    string destination,
+    OpenAIService openAIService,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(destination))
+    {
+        return Results.BadRequest("Destination is required.");
+    }
+
+    try
+    {
+        var insights = await openAIService.GenerateInsightsAsync(
+            destination,
+            cancellationToken);
+
+        return Results.Ok(new DestinationInsight
+        {
+            Destination = destination,
+            Overview = insights
+        });
+    }
+    catch (HttpRequestException error)
+    {
+        Console.WriteLine($"OpenAI request failed: {error.Message}");
+
+        return Results.Problem(
+            "Unable to generate destination insights right now.",
             statusCode: 502);
     }
 });
