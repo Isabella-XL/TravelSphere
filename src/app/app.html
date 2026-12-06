@@ -135,6 +135,64 @@
         </div>
       }
     </div>
+
+    <!-- AI Destination Insights -->
+<section class="destination-insights">
+  <h2>AI Destination Insights</h2>
+
+  <button
+    type="button"
+    class="insight-button"
+    (click)="loadDestinationInsights()"
+    [disabled]="isLoadingInsights()"
+  >
+    {{ isLoadingInsights() ? 'Generating...' : 'Discover this destination' }}
+  </button>
+
+  @if (isLoadingInsights()) {
+    <p>Generating destination insights...</p>
+  }
+
+  @if (insightError()) {
+    <p class="photo-error">{{ insightError() }}</p>
+  }
+
+  @if (destinationInsight(); as insight) {
+    <div class="insight-content">
+      <h3>{{ insight.destination }}</h3>
+
+      <h4>Overview</h4>
+      <p>{{ insight.overview }}</p>
+
+      @if (insight.highlights.length > 0) {
+        <h4>Highlights</h4>
+        <ul>
+          @for (item of insight.highlights; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+
+      @if (insight.culturalFacts.length > 0) {
+        <h4>Cultural Facts</h4>
+        <ul>
+          @for (item of insight.culturalFacts; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+
+      @if (insight.explorationTips.length > 0) {
+        <h4>Exploration Tips</h4>
+        <ul>
+          @for (item of insight.explorationTips; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</section>
   </aside>
 }
  

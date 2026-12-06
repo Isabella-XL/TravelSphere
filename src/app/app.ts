@@ -5,6 +5,11 @@ import { TravelMemoryService, TravelMemory } from './services/travel-memory';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PhotoService, UnsplashPhoto } from './services/photo-service';
+import {
+  DestinationInsightService,
+  DestinationInsight
+} from './services/destination-insight-service';
+import { CESIUM_ACCESS_TOKEN } from './cesium-config';
 
 interface SavedPlace {
   id: string;
@@ -59,6 +64,10 @@ protected photos = signal<UnsplashPhoto[]>([]);
 protected isLoadingPhotos = signal(false);
 protected photoError = signal('');
 
+// AI destination insights
+protected destinationInsight = signal<DestinationInsight | null>(null);
+protected isLoadingInsights = signal(false);
+protected insightError = signal('');
   
   async ngAfterViewInit(): Promise<void> {
     const container = document.getElementById('cesiumContainer');
@@ -69,6 +78,8 @@ protected photoError = signal('');
     
     (window as any).CESIUM_BASE_URL = '/assets/cesium/';
     
+    Cesium.Ion.defaultAccessToken = CESIUM_ACCESS_TOKEN;
+
     this.viewer = new Cesium.Viewer(container, {
       animation: false,
       timeline: false,
@@ -563,7 +574,8 @@ memories: TravelMemory[] = [];
 
 constructor(
   private travelMemoryService: TravelMemoryService,
-  private photoService: PhotoService
+  private photoService: PhotoService,
+    private destinationInsightService: DestinationInsightService
 ) {}
 
 ngOnInit(): void {
@@ -646,4 +658,33 @@ protected searchDestinationPhotos(): void {
     }
   });
 }
+
+
+protected loadDestinationInsights(): void {
+  const destination = this.photoQuery().trim() || this.selectedCity() || '';
+
+  if (!destination) {
+    this.insightError.set('Please select a destination first.');
+    return;
+  }
+
+  this.isLoadingInsights.set(true);
+  this.insightError.set('');
+  this.destinationInsight.set(null);
+
+  this.destinationInsightService.getInsights(destination).subscribe({
+    next: (insight) => {
+      this.destinationInsight.set(insight);
+      this.isLoadingInsights.set(false);
+    },
+    error: (error) => {
+      console.error('Destination insight error:', error);
+      this.insightError.set(
+        'Could not load destination insights. Please try again.'
+      );
+      this.isLoadingInsights.set(false);
+    }
+  });
+}
+
 }

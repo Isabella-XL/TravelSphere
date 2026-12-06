@@ -1,0 +1,171 @@
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mindex f9dd4dc..c7455e6 100644[m
+[1m--- a/.gitignore[m
+[1m+++ b/.gitignore[m
+[36m@@ -42,3 +42,6 @@[m [m__screenshots__/[m
+ # System files[m
+ .DS_Store[m
+ Thumbs.db[m
+[32m+[m
+[32m+[m[32m# Local Cesium configuration[m
+[32m+[m[32m/src/app/cesium-config.ts[m
+\ No newline at end of file[m
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 7e4f933..c2b003e 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -6,16 +6,21 @@[m [mTravelSphere combines geographical exploration, personal travel journaling, and[m
+ [m
+ ## ✨ Features[m
+ [m
+[32m+[m
+ ### Implemented[m
+ - **Interactive 3D Globe:** Explore the world using CesiumJS.[m
+ - **Location Search:** Search for cities, countries, and landmarks using OpenStreetMap Nominatim.[m
+ - **Travel Journal:** Create and save personal travel entries associated with geographical locations.[m
+ - **Edit Journal Entries:** Update previously saved travel entries.[m
+ - **Database Integration:** Persist travel memories using PostgreSQL.[m
+[32m+[m[32m- **Destination Photo Discovery:** Browse real destination photographs using the Unsplash API.[m
+[32m+[m[32m- **AI Destination Insights:** Generate destination overviews and travel information using the OpenAI API.[m
+ [m
+ ### In Development / Planned[m
+[31m-- **Destination Photo Discovery:** Explore real photographs of destinations using the Unsplash API.[m
+[31m-- **AI Destination Insights:** Get AI-generated descriptions and interesting facts about destinations.[m
+[32m+[m[32m- **Photo Preview:** View destination photographs in a larger format.[m
+[32m+[m[32m- **Favourite Destinations:** Save and revisit interesting places.[m
+[32m+[m[32m- **Enhanced Destination Information:** Add more geographical, cultural, and historical details.[m
+[32m+[m[32m- **Responsive Design:** Improve the experience across desktop, tablet, and mobile devices.[m
+ [m
+ ## 🛠️ Tech Stack[m
+ [m
+[36m@@ -27,7 +32,8 @@[m [mTravelSphere combines geographical exploration, personal travel journaling, and[m
+ | Database | PostgreSQL |[m
+ | ORM | Entity Framework Core |[m
+ | Location Search | OpenStreetMap Nominatim |[m
+[31m-| Photo Discovery | Unsplash API (planned) |[m
+[32m+[m[32m| Photo Discovery | Unsplash API  |[m
+[32m+[m[32m|AI Integration |	OpenAI API |[m
+ [m
+ ## 📁 Project Structure[m
+ [m
+[36m@@ -69,8 +75,21 @@[m [mMake sure you have installed:[m
+ git clone <your-repository-url>[m
+ cd travelsphere-client[m
+ ```[m
+[32m+[m[32m### 2. Configure Cesium ion[m
+[32m+[m
+[32m+[m[32mTravelSphere uses Cesium ion to provide resources for its interactive 3D globe.[m
+[32m+[m
+[32m+[m[32m1. Create an account at https://ion.cesium.com/.[m
+[32m+[m[32m2. Create an access token with the required permissions.[m
+[32m+[m[32m3. Copy `src/app/cesium-config.example.ts`.[m
+[32m+[m[32m4. Rename the copy to `cesium-config.ts`.[m
+[32m+[m[32m5. Replace the placeholder with your own Cesium ion access token.[m
+[32m+[m
+[32m+[m[32mThe `cesium-config.ts` file is excluded from Git.[m
+[32m+[m
+[32m+[m[32mNever commit your personal access token. Cesium tokens are used in the browser, so restrict their permissions and allowed URLs.[m
+ [m
+[31m-### 2. Start the Angular frontend[m
+[32m+[m[32m### 3. Start the Angular frontend[m
+ [m
+ Install dependencies:[m
+ [m
+[36m@@ -90,7 +109,7 @@[m [mOpen your browser at:[m
+ http://localhost:4200/[m
+ ```[m
+ [m
+[31m-### 3. Configure the database[m
+[32m+[m[32m### 4. Configure the database[m
+ [m
+ Make sure PostgreSQL is running and create a database named:[m
+ [m
+[36m@@ -100,7 +119,7 @@[m [mtravelsphere[m
+ [m
+ Configure the backend connection string using ASP.NET Core User Secrets. Do not commit database passwords or other secrets to Git.[m
+ [m
+[31m-### 4. Start the ASP.NET Core backend[m
+[32m+[m[32m### 5. Start the ASP.NET Core backend[m
+ [m
+ Open a second terminal:[m
+ [m
+[1mdiff --git a/src/app/app.ts b/src/app/app.ts[m
+[1mindex 616adfb..d34b302 100644[m
+[1m--- a/src/app/app.ts[m
+[1m+++ b/src/app/app.ts[m
+[36m@@ -5,6 +5,11 @@[m [mimport { TravelMemoryService, TravelMemory } from './services/travel-memory';[m
+ import { CommonModule } from '@angular/common';[m
+ import { FormsModule } from '@angular/forms';[m
+ import { PhotoService, UnsplashPhoto } from './services/photo-service';[m
+[32m+[m[32mimport {[m
+[32m+[m[32m  DestinationInsightService,[m
+[32m+[m[32m  DestinationInsight[m
+[32m+[m[32m} from './services/destination-insight-service';[m
+[32m+[m[32mimport { CESIUM_ACCESS_TOKEN } from './cesium-config';[m
+ [m
+ interface SavedPlace {[m
+   id: string;[m
+[36m@@ -59,6 +64,10 @@[m [mprotected photos = signal<UnsplashPhoto[]>([]);[m
+ protected isLoadingPhotos = signal(false);[m
+ protected photoError = signal('');[m
+ [m
+[32m+[m[32m// AI destination insights[m
+[32m+[m[32mprotected destinationInsight = signal<DestinationInsight | null>(null);[m
+[32m+[m[32mprotected isLoadingInsights = signal(false);[m
+[32m+[m[32mprotected insightError = signal('');[m
+   [m
+   async ngAfterViewInit(): Promise<void> {[m
+     const container = document.getElementById('cesiumContainer');[m
+[36m@@ -69,6 +78,8 @@[m [mprotected photoError = signal('');[m
+     [m
+     (window as any).CESIUM_BASE_URL = '/assets/cesium/';[m
+     [m
+[32m+[m[32m    Cesium.Ion.defaultAccessToken = CESIUM_ACCESS_TOKEN;[m
+[32m+[m
+     this.viewer = new Cesium.Viewer(container, {[m
+       animation: false,[m
+       timeline: false,[m
+[36m@@ -563,7 +574,8 @@[m [mmemories: TravelMemory[] = [];[m
+ [m
+ constructor([m
+   private travelMemoryService: TravelMemoryService,[m
+[31m-  private photoService: PhotoService[m
+[32m+[m[32m  private photoService: PhotoService,[m
+[32m+[m[32m    private destinationInsightService: DestinationInsightService[m
+ ) {}[m
+ [m
+ ngOnInit(): void {[m
+[36m@@ -646,4 +658,33 @@[m [mprotected searchDestinationPhotos(): void {[m
+     }[m
+   });[m
+ }[m
+[32m+[m
+[32m+[m
+[32m+[m[32mprotected loadDestinationInsights(): void {[m
+[32m+[m[32m  const destination = this.selectedCity() || this.photoQuery().trim();[m
+[32m+[m
+[32m+[m[32m  if (!destination) {[m
+[32m+[m[32m    this.insightError.set('Please select a destination first.');[m
+[32m+[m[32m    return;[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  this.isLoadingInsights.set(true);[m
+[32m+[m[32m  this.insightError.set('');[m
+[32m+[m[32m  this.destinationInsight.set(null);[m
+[32m+[m
+[32m+[m[32m  this.destinationInsightService.getInsights(destination).subscribe({[m
+[32m+[m[32m    next: (insight) => {[m
+[32m+[m[32m      this.destinationInsight.set(insight);[m
+[32m+[m[32m      this.isLoadingInsights.set(false);[m
+[32m+[m[32m    },[m
+[32m+[m[32m    error: (error) => {[m
+[32m+[m[32m      console.error('Destination insight error:', error);[m
+[32m+[m[32m      this.insightError.set([m
+[32m+[m[32m        'Could not load destination insights. Please try again.'[m
+[32m+[m[32m      );[m
+[32m+[m[32m      this.isLoadingInsights.set(false);[m
+[32m+[m[32m    }[m
+[32m+[m[32m  });[m
+[32m+[m[32m}[m
+[32m+[m
+ }[m

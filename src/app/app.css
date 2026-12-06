@@ -684,3 +684,78 @@ footer {
     max-width: 100%;
   }
 }
+
+/* AI Destination Insights */
+.destination-insights {
+  margin-top: 24px;
+  padding: 20px;
+  border-top: 2px solid #475569;
+  background: rgba(15, 23, 42, 0.92);
+  border-radius: 10px;
+  color: #f8fafc;
+}
+
+.destination-insights h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.insight-button {
+  padding: 11px 17px;
+  border: 1px solid #1d4ed8;
+  border-radius: 8px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.insight-button:hover {
+  background: #1e40af;
+}
+
+.insight-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.insight-content {
+  margin-top: 18px;
+  line-height: 1.6;
+  color: #f1f5f9;
+}
+
+.insight-content h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.insight-content h4 {
+  margin: 16px 0 6px;
+  font-size: 15px;
+  color: #93c5fd;
+}
+
+.insight-content p,
+.insight-content ul {
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+.insight-content p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.insight-content ul {
+  padding-left: 20px;
+  margin: 6px 0 12px;
+}
+
+.insight-content li {
+  margin-bottom: 6px;
+}

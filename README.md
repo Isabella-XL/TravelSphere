@@ -6,16 +6,21 @@ TravelSphere combines geographical exploration, personal travel journaling, and 
 
 ## ✨ Features
 
+
 ### Implemented
 - **Interactive 3D Globe:** Explore the world using CesiumJS.
 - **Location Search:** Search for cities, countries, and landmarks using OpenStreetMap Nominatim.
 - **Travel Journal:** Create and save personal travel entries associated with geographical locations.
 - **Edit Journal Entries:** Update previously saved travel entries.
 - **Database Integration:** Persist travel memories using PostgreSQL.
+- **Destination Photo Discovery:** Browse real destination photographs using the Unsplash API.
+- **AI Destination Insights:** Generate destination overviews and travel information using the OpenAI API.
 
 ### In Development / Planned
-- **Destination Photo Discovery:** Explore real photographs of destinations using the Unsplash API.
-- **AI Destination Insights:** Get AI-generated descriptions and interesting facts about destinations.
+- **Photo Preview:** View destination photographs in a larger format.
+- **Favourite Destinations:** Save and revisit interesting places.
+- **Enhanced Destination Information:** Add more geographical, cultural, and historical details.
+- **Responsive Design:** Improve the experience across desktop, tablet, and mobile devices.
 
 ## 🛠️ Tech Stack
 
@@ -27,7 +32,8 @@ TravelSphere combines geographical exploration, personal travel journaling, and 
 | Database | PostgreSQL |
 | ORM | Entity Framework Core |
 | Location Search | OpenStreetMap Nominatim |
-| Photo Discovery | Unsplash API (planned) |
+| Photo Discovery | Unsplash API |
+| AI Integration | OpenAI API |
 
 ## 📁 Project Structure
 
@@ -69,8 +75,21 @@ Make sure you have installed:
 git clone <your-repository-url>
 cd travelsphere-client
 ```
+### 2. Configure Cesium ion
 
-### 2. Start the Angular frontend
+TravelSphere uses Cesium ion to provide resources for its interactive 3D globe.
+
+1. Create an account at https://ion.cesium.com/.
+2. Create an access token with the required permissions.
+3. Copy `src/app/cesium-config.example.ts`.
+4. Rename the copy to `cesium-config.ts`.
+5. Replace the placeholder with your own Cesium ion access token.
+
+The `cesium-config.ts` file is excluded from Git.
+
+Never commit your personal access token. Cesium tokens are used in the browser, so restrict their permissions and allowed URLs.
+
+### 3. Start the Angular frontend
 
 Install dependencies:
 
@@ -90,7 +109,7 @@ Open your browser at:
 http://localhost:4200/
 ```
 
-### 3. Configure the database
+### 4. Configure the database
 
 Make sure PostgreSQL is running and create a database named:
 
@@ -100,7 +119,7 @@ travelsphere
 
 Configure the backend connection string using ASP.NET Core User Secrets. Do not commit database passwords or other secrets to Git.
 
-### 4. Start the ASP.NET Core backend
+### 5. Start the ASP.NET Core backend
 
 Open a second terminal:
 
