@@ -20,7 +20,7 @@ export interface UnsplashPhoto {
 export class PhotoService {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5243/api/photos/search';
+  private apiUrl = 'http://localhost:5000/api/photos/search';
 
   searchPhotos(query: string): Observable<UnsplashPhoto[]> {
     const params = new HttpParams().set('query', query);

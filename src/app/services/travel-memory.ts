@@ -15,7 +15,7 @@ export interface TravelMemory {
 })
 export class TravelMemoryService {
 
-  private apiUrl = 'http://localhost:5243/api/travelmemories';
+  private apiUrl = 'http://localhost:5000/api/travelmemories';
 
   constructor(private http: HttpClient) {}
 

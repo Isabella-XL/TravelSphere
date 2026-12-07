@@ -168,14 +168,11 @@ app.MapGet("/api/insights", async (
     try
     {
         var insights = await openAIService.GenerateInsightsAsync(
-            destination,
-            cancellationToken);
+    destination,
+    cancellationToken);
 
-        return Results.Ok(new DestinationInsight
-        {
-            Destination = destination,
-            Overview = insights
-        });
+return Results.Ok(insights);
+
     }
     catch (HttpRequestException error)
     {

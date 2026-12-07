@@ -169,12 +169,15 @@
 
 .city-card {
   position: absolute;
-  z-index: 10;
-  top: 18px;
-  right: 18px;
-  width: min(360px, calc(100% - 36px));
+  z-index: 1002;
+top: 18px;
+left: 18px;
+right: auto;
+transform: none;
+  width: min(340px, calc(100% - 420px));
   max-height: calc(100% - 36px);
   overflow-y: auto;
+  box-sizing: border-box;
   padding: 24px;
   border: 1px solid rgba(215, 139, 255, 0.55);
   border-radius: 20px;
@@ -184,6 +187,7 @@
     0 0 28px rgba(215, 139, 255, 0.12);
   backdrop-filter: blur(18px);
 }
+
 
 .city-card h2 span {
   background: linear-gradient(90deg, #ff65b3, #d78bff, #83baff);
@@ -488,7 +492,7 @@ footer {
 }
 
 .location-search {
-  position: absolute;
+  position: relative;
   top: 24px;
   left: 50%;
   transform: translateX(-50%);
@@ -499,7 +503,7 @@ footer {
 
 .search-input {
   width: 100%;
-  padding: 14px 18px;
+  padding: 14px 40px 14px 18px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   background: rgba(20, 25, 35, 0.9);
@@ -516,6 +520,28 @@ footer {
 
 .search-input:focus {
   border-color: #d6a64b;
+}
+
+.search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.search-clear:hover {
+  color: #ffffff;
+}
+
+.search-clear:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .search-results {
@@ -614,6 +640,8 @@ footer {
 }
 
 .photo-panel-header h2 {
+    color: #1e293b;
+    font-weight: 700;
   margin: 0;
   font-size: 20px;
 }

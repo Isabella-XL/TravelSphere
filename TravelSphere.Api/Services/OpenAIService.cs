@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using TravelSphere.Api.Options;
+using TravelSphere.Api.Models.Photos;
 
 namespace TravelSphere.Api.Services;
 
@@ -20,20 +21,31 @@ public class OpenAIService
         _options = options.Value;
     }
 
-    public async Task<string> GenerateInsightsAsync(
+    public async Task<DestinationInsight> GenerateInsightsAsync(
         string destination,
         CancellationToken cancellationToken = default)
     {
         var requestBody = new
         {
             model = _options.Model,
-            instructions = "You are a travel information assistant. " +
+            instructions =
+                "You are a reliable travel information assistant. " +
                 "Provide accurate, concise destination information. " +
                 "Do not invent facts. If uncertain, say so. " +
-                "Return plain text with an overview, highlights, " +
-                "cultural facts, and exploration tips.",
-            input = $"Provide travel insights about {destination}.",
-            max_output_tokens = 500
+                "Return only valid JSON with these properties: " +
+                "destination (string), overview (string), " +
+                "highlights (array of strings), " +
+                "culturalFacts (array of strings), " +
+                "explorationTips (array of strings).",
+            input = $"Provide travel insights about {destination}. Return the response as JSON.",
+            text = new
+            {
+                format = new
+                {
+                    type = "json_object"
+                }
+            },
+            max_output_tokens = 700
         };
 
         using var request = new HttpRequestMessage(
@@ -51,23 +63,20 @@ public class OpenAIService
             request,
             cancellationToken);
 
-       // response.EnsureSuccessStatusCode();
-       if (!response.IsSuccessStatusCode)
-{
-    var errorBody = await response.Content.ReadAsStringAsync(
-        cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorBody = await response.Content.ReadAsStringAsync(
+                cancellationToken);
 
-    throw new HttpRequestException(
-        $"OpenAI returned {(int)response.StatusCode}: {errorBody}");
-}
-
+            throw new HttpRequestException(
+                $"OpenAI returned {(int)response.StatusCode}: {errorBody}");
+        }
 
         using var document = await JsonDocument.ParseAsync(
             await response.Content.ReadAsStreamAsync(cancellationToken),
             cancellationToken: cancellationToken);
 
-        var output = document.RootElement
-            .GetProperty("output");
+        var output = document.RootElement.GetProperty("output");
 
         foreach (var item in output.EnumerateArray())
         {
@@ -81,12 +90,31 @@ public class OpenAIService
                         partType.GetString() == "output_text" &&
                         part.TryGetProperty("text", out var text))
                     {
-                        return text.GetString() ?? string.Empty;
+                        var json = text.GetString();
+
+                        if (string.IsNullOrWhiteSpace(json))
+                        {
+                            break;
+                        }
+
+                        var insight =
+                            JsonSerializer.Deserialize<DestinationInsight>(
+                                json,
+                                new JsonSerializerOptions
+                                {
+                                    PropertyNameCaseInsensitive = true
+                                });
+
+                        if (insight is not null)
+                        {
+                            return insight;
+                        }
                     }
                 }
             }
         }
 
-        return "No destination insights were generated.";
+        throw new InvalidOperationException(
+            "No valid destination insights were returned.");
     }
 }

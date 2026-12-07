@@ -217,7 +217,7 @@ this.selectedLocationMarker = viewer.entities.add({
   ),
   point: {
     pixelSize: 14,
-    color: Cesium.Color.YELLOW,
+    color: Cesium.Color.DODGERBLUE,
     outlineColor: Cesium.Color.WHITE,
     outlineWidth: 2,
   },
@@ -336,6 +336,12 @@ this.selectedCity.set(placeName);
 }
 
 
+protected clearLocationSearch(): void {
+  this.searchQuery.set('');
+  this.searchResults.set([]);
+  this.searchError.set('');
+}
+
 protected selectSearchResult(place: LocationSearchResult): void {
   if (!this.viewer) {
     return;
@@ -379,7 +385,7 @@ protected selectSearchResult(place: LocationSearchResult): void {
     position: Cesium.Cartesian3.fromDegrees(longitude, latitude),
     point: {
       pixelSize: 14,
-      color: Cesium.Color.YELLOW,
+      color: Cesium.Color.DODGERBLUE,
       outlineColor: Cesium.Color.WHITE,
       outlineWidth: 2
     }
@@ -422,7 +428,7 @@ protected selectSearchResult(place: LocationSearchResult): void {
     ),
     point: {
       pixelSize: 14,
-      color: Cesium.Color.YELLOW,
+      color: Cesium.Color.DODGERBLUE,
       outlineColor: Cesium.Color.WHITE,
       outlineWidth: 2,
     },
@@ -641,6 +647,8 @@ protected searchDestinationPhotos(): void {
   this.isLoadingPhotos.set(true);
   this.photoError.set('');
 
+  void this.flyToPhotoDestination(query);
+
   this.photoService.searchPhotos(query).subscribe({
     next: (photos) => {
       this.photos.set(photos);
@@ -657,6 +665,71 @@ protected searchDestinationPhotos(): void {
       this.isLoadingPhotos.set(false);
     }
   });
+}
+
+private async flyToPhotoDestination(query: string): Promise<void> {
+  if (!this.viewer) {
+    return;
+  }
+
+  try {
+    const params = new URLSearchParams({
+      q: query,
+      format: 'jsonv2',
+      limit: '1'
+    });
+
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?${params}`
+    );
+
+    if (!response.ok) {
+      throw new Error('Location lookup failed.');
+    }
+
+    const results = await response.json();
+
+    if (results.length === 0) {
+      return;
+    }
+
+    const latitude = Number(results[0].lat);
+    const longitude = Number(results[0].lon);
+
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return;
+    }
+
+    // Remove the previous temporary marker.
+    if (this.selectedLocationMarker) {
+      this.viewer.entities.remove(this.selectedLocationMarker);
+    }
+
+    // Add a marker at the searched destination.
+    this.selectedLocationMarker = this.viewer.entities.add({
+      name: query,
+      position: Cesium.Cartesian3.fromDegrees(longitude, latitude),
+      point: {
+        pixelSize: 16,
+        color: Cesium.Color.DODGERBLUE,
+        outlineColor: Cesium.Color.WHITE,
+        outlineWidth: 3
+      }
+    });
+
+    // Fly the globe to the destination.
+    this.viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(
+        longitude,
+        latitude,
+        1500000
+      ),
+      duration: 2.5
+    });
+
+  } catch (error) {
+    console.error('Destination map lookup error:', error);
+  }
 }
 
 

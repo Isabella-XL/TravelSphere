@@ -29,6 +29,16 @@
       [disabled]="isSearching()"
     />
 
+    <button
+  type="button"
+  class="search-clear"
+  (click)="clearLocationSearch()"
+  [disabled]="!searchQuery() && searchResults().length === 0"
+  aria-label="Clear location search"
+>
+   &times;
+  </button>
+
 
   </form>
 
