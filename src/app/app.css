@@ -787,3 +787,29 @@ footer {
 .insight-content li {
   margin-bottom: 6px;
 }
+
+.journal-photo-upload {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journal-photo-upload label {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.journal-photo-preview {
+  width: 100%;
+  max-height: 300px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+.photo-upload-status {
+  color: #64748b;
+  font-size: 14px;
+}

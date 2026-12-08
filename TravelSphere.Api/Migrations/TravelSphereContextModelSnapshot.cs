@@ -39,6 +39,9 @@ namespace TravelSphere.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("PhotoPath")
+                        .HasColumnType("text");
+
                     b.Property<string>("PlaceName")
                         .IsRequired()
                         .HasColumnType("text");

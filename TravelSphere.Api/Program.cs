@@ -58,6 +58,21 @@ builder.Services.Configure<OpenAIOptions>(
 // Existing app configuration
 var app = builder.Build();
 
+var photoFolder = Path.Combine(
+    app.Environment.ContentRootPath,
+    "Uploads",
+    "JournalPhotos");
+
+Directory.CreateDirectory(photoFolder);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
+        photoFolder),
+    RequestPath = "/journal-photos"
+});
+
+
 app.UseCors("AllowAngular");
 
 // Configure the HTTP request pipeline.
@@ -105,6 +120,64 @@ app.MapPost("/api/travelmemories", async (
         memory
     );
 });
+
+app.MapPost("/api/travelmemories/{id:int}/photo", async (
+    int id,
+    IFormFile file,
+    TravelSphereContext db,
+    IWebHostEnvironment environment) =>
+{
+    var memory = await db.TravelMemories.FindAsync(id);
+
+    if (memory is null)
+    {
+        return Results.NotFound("Journal entry not found.");
+    }
+
+    if (file.Length == 0 || file.Length > 5 * 1024 * 1024)
+    {
+        return Results.BadRequest("Photo must be between 1 byte and 5 MB.");
+    }
+
+    var allowedTypes = new Dictionary<string, string>
+    {
+        [".jpg"] = "image/jpeg",
+        [".jpeg"] = "image/jpeg",
+        [".png"] = "image/png",
+        [".webp"] = "image/webp"
+    };
+
+    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+    if (!allowedTypes.TryGetValue(extension, out var contentType) ||
+        file.ContentType != contentType)
+    {
+        return Results.BadRequest("Only JPG, PNG and WebP photos are allowed.");
+    }
+
+    var uploadFolder = Path.Combine(
+        environment.ContentRootPath,
+        "Uploads",
+        "JournalPhotos");
+
+    Directory.CreateDirectory(uploadFolder);
+
+    var fileName = $"{Guid.NewGuid():N}{extension}";
+    var filePath = Path.Combine(uploadFolder, fileName);
+
+    await using (var stream = File.Create(filePath))
+    {
+        await file.CopyToAsync(stream);
+    }
+
+    memory.PhotoPath = $"/journal-photos/{fileName}";
+
+    await db.SaveChangesAsync();
+
+    return Results.Ok(new { photoPath = memory.PhotoPath });
+})
+.DisableAntiforgery();
+
 
 app.MapPut("/api/travelmemories/{id:int}", async (
     int id,

@@ -8,6 +8,7 @@ export interface TravelMemory {
   latitude: number;
   longitude: number;
   memoryText: string;
+    photoPath?: string | null;
 }
 
 @Injectable({
@@ -34,6 +35,19 @@ updateMemory(
   return this.http.put<TravelMemory>(
     `${this.apiUrl}/${id}`,
     memory
+  );
+}
+
+uploadPhoto(
+  id: number,
+  file: File
+): Observable<{ photoPath: string }> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  return this.http.post<{ photoPath: string }>(
+    `${this.apiUrl}/${id}/photo`,
+    formData
   );
 }
 

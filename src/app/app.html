@@ -246,19 +246,41 @@
      <textarea
   id="city-memory"
   class="memory-input"
-[placeholder]="'What would you like to remember about ' + selectedCity() + '?'"
+[placeholder]="'notes about ' + selectedCity() "
   rows="4"
   [value]="memoryText()"
   (input)="memoryText.set($any($event.target).value)"
 ></textarea>
 
+<div class="journal-photo-upload">
+  <label for="journal-photo">Add a photo</label>
+
+  <input
+    id="journal-photo"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    (change)="onPhotoSelected($event)"
+  />
+
+  @if (isUploadingPhoto()) {
+  <p class="photo-upload-status">Uploading photo...</p>
+}
+
+  @if (photoPreviewUrl()) {
+    <img
+      [src]="photoPreviewUrl()"
+      alt="Selected journal photo preview"
+      class="journal-photo-preview"
+    />
+  }
+</div>
 
       <button class="save-button" (click)="saveMemory()">
-        Save memory
+        Save Journal
       </button>
 
       @if (savedMemory()) {
-        <p class="saved-message">✦ Your memory is saved!</p>
+        <p class="saved-message">✦ Memo is saved!</p>
       }
     </div>
   </div>

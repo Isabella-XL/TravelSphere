@@ -52,6 +52,10 @@ protected selectedLongitude = signal<number | null>(null);
 
 protected savedPlaces = signal<SavedPlace[]>([]);
 
+protected selectedPhoto = signal<File | null>(null);
+protected photoPreviewUrl = signal<string | null>(null);
+protected isUploadingPhoto = signal(false);
+
 // Location search
 protected searchQuery = signal('');
 protected searchResults = signal<LocationSearchResult[]>([]);
@@ -155,8 +159,7 @@ if (
 
   this.clickedPlace.set(place.name);
 
-  this.memoryText.set(place.memory);
-  this.savedMemory.set(place.memory);
+ this.loadMemory();
 }
 
   return;
@@ -498,31 +501,95 @@ console.log('Selected memory key:', this.selectedMemoryKey());
     memoryText: text
   };
 
-  // Existing database record: update it.
-  if (key.startsWith('database-')) {
-    const id = Number(key.replace('database-', ''));
+// Existing database record: update it.
+if (key.startsWith('database-')) {
+  const id = Number(key.replace('database-', ''));
 
-    this.travelMemoryService.updateMemory(id, memoryData).subscribe({
-      next: (saved) => {
-        this.updateSavedMemory(saved);
-        console.log('Memory updated:', saved);
-      },
-      error: (error) => {
-        console.error('Could not update memory:', error);
+  this.travelMemoryService.updateMemory(id, memoryData).subscribe({
+    next: (saved) => {
+      this.updateSavedMemory(saved);
+
+      const photo = this.selectedPhoto();
+
+      if (photo) {
+        this.uploadJournalPhoto(saved.id, photo);
       }
-    });
 
+      console.log('Memory updated:', saved);
+    },
+    error: (error) => {
+      console.error('Could not update memory:', error);
+    }
+  });
+
+  return;
+}
+
+// New location: create a database record.
+this.travelMemoryService.addMemory(memoryData).subscribe({
+  next: (saved) => {
+    this.updateSavedMemory(saved);
+
+    const photo = this.selectedPhoto();
+
+    if (photo) {
+      this.uploadJournalPhoto(saved.id, photo);
+    }
+
+    console.log('New memory saved:', saved);
+  },
+  error: (error) => {
+    console.error('Could not save memory:', error);
+  }
+});
+
+}
+
+
+protected onPhotoSelected(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+
+  if (!file) {
     return;
   }
 
-  // New location: create a database record.
-  this.travelMemoryService.addMemory(memoryData).subscribe({
-    next: (saved) => {
-      this.updateSavedMemory(saved);
-      console.log('New memory saved:', saved);
+  if (!file.type.startsWith('image/')) {
+    console.warn('Please select an image file.');
+    input.value = '';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    console.warn('Photo must be smaller than 5 MB.');
+    input.value = '';
+    return;
+  }
+
+  this.selectedPhoto.set(file);
+
+  const previewUrl = URL.createObjectURL(file);
+  this.photoPreviewUrl.set(previewUrl);
+}
+
+
+protected uploadJournalPhoto(id: number, file: File): void {
+  this.isUploadingPhoto.set(true);
+
+  this.travelMemoryService.uploadPhoto(id, file).subscribe({
+    next: (result) => {
+      this.photoPreviewUrl.set(
+        `http://localhost:5000${result.photoPath}`
+      );
+
+      this.selectedPhoto.set(null);
+      this.isUploadingPhoto.set(false);
+
+      console.log('Photo uploaded:', result.photoPath);
     },
     error: (error) => {
-      console.error('Could not save memory:', error);
+      console.error('Photo upload failed:', error);
+      this.isUploadingPhoto.set(false);
     }
   });
 }
@@ -604,15 +671,36 @@ private loadMemory(): void {
   if (!key) {
     this.memoryText.set('');
     this.savedMemory.set('');
+    this.photoPreviewUrl.set(null);
+    this.selectedPhoto.set(null);
     return;
   }
 
   const memory = localStorage.getItem(
-    `travelsphere-${key}-memory`,
+    `travelsphere-${key}-memory`
   );
 
   this.memoryText.set(memory ?? '');
   this.savedMemory.set(memory ?? '');
+
+  // Restore the photo for an existing database journal.
+  if (key.startsWith('database-')) {
+    const id = Number(key.replace('database-', ''));
+
+    const savedEntry = this.memories.find(
+      entry => entry.id === id
+    );
+
+    this.photoPreviewUrl.set(
+      savedEntry?.photoPath
+        ? `http://localhost:5000${savedEntry.photoPath}`
+        : null
+    );
+  } else {
+    this.photoPreviewUrl.set(null);
+  }
+
+  this.selectedPhoto.set(null);
 }
 
   ngOnDestroy(): void {

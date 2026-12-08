@@ -12,4 +12,6 @@ public class TravelMemory
     public double Longitude { get; set; }
 
     public string MemoryText { get; set; } = string.Empty;
+
+    public string? PhotoPath { get; set; }
 }
