@@ -136,7 +136,7 @@ dotnet run
 The API is available at:
 
 ```text
-http://localhost:5243
+http://localhost:5000
 ```
 
 The frontend and backend should run simultaneously in separate terminals.
@@ -181,7 +181,7 @@ Additional external services may be introduced as new features are developed.
 
 TravelSphere is an ongoing personal development project.
 
-The core globe exploration, location search, and travel journaling functionality are implemented. Destination photo discovery and AI-powered destination insights are planned next.
+The core globe exploration, location search, travel journaling, destination photo discovery, and AI-powered destination insights are implemented. The project is currently being prepared for deployment, with additional improvements planned for future development.
 
 ## 📄 License
 

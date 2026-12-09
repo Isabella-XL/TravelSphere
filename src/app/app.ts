@@ -579,7 +579,7 @@ protected uploadJournalPhoto(id: number, file: File): void {
   this.travelMemoryService.uploadPhoto(id, file).subscribe({
     next: (result) => {
       this.photoPreviewUrl.set(
-        `http://localhost:5000${result.photoPath}`
+        `https://travelsphere-api-2o2l.onrender.com${result.photoPath}`
       );
 
       this.selectedPhoto.set(null);
@@ -693,7 +693,7 @@ private loadMemory(): void {
 
     this.photoPreviewUrl.set(
       savedEntry?.photoPath
-        ? `http://localhost:5000${savedEntry.photoPath}`
+        ? `https://travelsphere-api-2o2l.onrender.com${savedEntry.photoPath}`
         : null
     );
   } else {

@@ -17,7 +17,11 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(
+            "http://localhost:4200",
+        "https://travelsphere-693x.onrender.com"
+        )
+        
               .AllowAnyHeader()
               .AllowAnyMethod();
     });

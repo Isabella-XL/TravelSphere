@@ -17,7 +17,7 @@ export interface DestinationInsight {
 export class DestinationInsightService {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5000/api/insights';
+  private apiUrl = 'https://travelsphere-api-2o2l.onrender.com/api/insights';
 
   getInsights(destination: string): Observable<DestinationInsight> {
     const params = new HttpParams().set('destination', destination);
