@@ -673,6 +673,7 @@ ngOnInit(): void {
   });
 }
 
+
 private loadMemory(): void {
   const key = this.selectedMemoryKey();
 
@@ -684,14 +685,6 @@ private loadMemory(): void {
     return;
   }
 
-  const memory = localStorage.getItem(
-    `travelsphere-${key}-memory`
-  );
-
-  this.memoryText.set(memory ?? '');
-  this.savedMemory.set(memory ?? '');
-
-  // Restore the photo for an existing database journal.
   if (key.startsWith('database-')) {
     const id = Number(key.replace('database-', ''));
 
@@ -699,17 +692,29 @@ private loadMemory(): void {
       entry => entry.id === id
     );
 
+    const text = savedEntry?.memoryText ?? '';
+
+    this.memoryText.set(text);
+    this.savedMemory.set(text);
+
     this.photoPreviewUrl.set(
       savedEntry?.photoPath
         ? `https://travelsphere-api-2o2l.onrender.com${savedEntry.photoPath}`
         : null
     );
   } else {
+    const memory = localStorage.getItem(
+      `travelsphere-${key}-memory`
+    );
+
+    this.memoryText.set(memory ?? '');
+    this.savedMemory.set(memory ?? '');
     this.photoPreviewUrl.set(null);
   }
 
   this.selectedPhoto.set(null);
 }
+
 
   ngOnDestroy(): void {
     this.viewer?.destroy();
