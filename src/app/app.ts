@@ -160,6 +160,8 @@ if (
   this.clickedPlace.set(place.name);
 
  this.loadMemory();
+
+ console.log('Journal loaded:', this.selectedMemoryKey(), this.memoryText());
 }
 
   return;
