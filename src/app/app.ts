@@ -704,6 +704,8 @@ private loadMemory(): void {
         ? `https://travelsphere-api-2o2l.onrender.com${savedEntry.photoPath}`
         : null
     );
+
+    console.log('Restored photo URL:', savedEntry?.photoPath, this.photoPreviewUrl());
   } else {
     const memory = localStorage.getItem(
       `travelsphere-${key}-memory`
