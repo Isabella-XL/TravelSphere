@@ -477,11 +477,19 @@ protected saveMemory(): void {
   console.log('Selected city:', this.selectedCity());
 console.log('Selected memory key:', this.selectedMemoryKey());
 
+
   const text = this.memoryText().trim();
   const placeName = this.selectedCity();
   const latitude = this.selectedLatitude();
   const longitude = this.selectedLongitude();
   const key = this.selectedMemoryKey();
+
+  console.log('Journal text:', text);
+console.log('Selected city:', placeName);
+console.log('Latitude:', latitude);
+console.log('Longitude:', longitude);
+console.log('Selected key:', key);
+
 
   if (
     !text ||
