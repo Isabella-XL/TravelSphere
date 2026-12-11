@@ -67,7 +67,7 @@ builder.Services.Configure<OpenAIOptions>(
 // Existing app configuration
 var app = builder.Build();
 
-app.UseAntiforgery();
+
 
 var photoFolder = Path.Combine(
     app.Environment.ContentRootPath,
@@ -94,24 +94,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
 
 app.MapGet("/api/travelmemories", async (TravelSphereContext db) =>
 {
@@ -170,7 +152,8 @@ app.MapPost("/api/travelmemories/{id:int}/photo", async (
     await db.SaveChangesAsync();
 
     return Results.Ok(new { photoPath = memory.PhotoPath });
-});
+})
+.DisableAntiforgery();
 
 
 
