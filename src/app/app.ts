@@ -588,9 +588,7 @@ protected uploadJournalPhoto(id: number, file: File): void {
 
   this.travelMemoryService.uploadPhoto(id, file).subscribe({
     next: (result) => {
-      this.photoPreviewUrl.set(
-        `https://travelsphere-api-2o2l.onrender.com${result.photoPath}`
-      );
+      this.photoPreviewUrl.set(result.photoPath);
 
       this.selectedPhoto.set(null);
       this.isUploadingPhoto.set(false);
@@ -699,13 +697,10 @@ private loadMemory(): void {
     this.memoryText.set(text);
     this.savedMemory.set(text);
 
-    this.photoPreviewUrl.set(
-      savedEntry?.photoPath
-        ? `https://travelsphere-api-2o2l.onrender.com${savedEntry.photoPath}`
-        : null
-    );
+    this.photoPreviewUrl.set(savedEntry?.photoPath ?? null);
 
     console.log('Restored photo URL:', savedEntry?.photoPath, this.photoPreviewUrl());
+    
   } else {
     const memory = localStorage.getItem(
       `travelsphere-${key}-memory`

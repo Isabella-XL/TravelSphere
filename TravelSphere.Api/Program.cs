@@ -12,6 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<UnsplashOptions>(
     builder.Configuration.GetSection(UnsplashOptions.SectionName));
 
+    builder.Services.Configure<CloudinaryOptions>(
+    builder.Configuration.GetSection(CloudinaryOptions.SectionName));
+
+    builder.Services.AddScoped<CloudinaryPhotoService>();
+
 
 builder.Services.AddCors(options =>
 {
@@ -125,23 +130,20 @@ app.MapPost("/api/travelmemories", async (
     );
 });
 
+
 app.MapPost("/api/travelmemories/{id:int}/photo", async (
     int id,
     IFormFile file,
     TravelSphereContext db,
-    IWebHostEnvironment environment) =>
+    CloudinaryPhotoService cloudinaryService) =>
 {
     var memory = await db.TravelMemories.FindAsync(id);
 
     if (memory is null)
-    {
         return Results.NotFound("Journal entry not found.");
-    }
 
     if (file.Length == 0 || file.Length > 5 * 1024 * 1024)
-    {
         return Results.BadRequest("Photo must be between 1 byte and 5 MB.");
-    }
 
     var allowedTypes = new Dictionary<string, string>
     {
@@ -159,28 +161,15 @@ app.MapPost("/api/travelmemories/{id:int}/photo", async (
         return Results.BadRequest("Only JPG, PNG and WebP photos are allowed.");
     }
 
-    var uploadFolder = Path.Combine(
-        environment.ContentRootPath,
-        "Uploads",
-        "JournalPhotos");
+    var photoUrl = await cloudinaryService.UploadAsync(file);
 
-    Directory.CreateDirectory(uploadFolder);
-
-    var fileName = $"{Guid.NewGuid():N}{extension}";
-    var filePath = Path.Combine(uploadFolder, fileName);
-
-    await using (var stream = File.Create(filePath))
-    {
-        await file.CopyToAsync(stream);
-    }
-
-    memory.PhotoPath = $"/journal-photos/{fileName}";
+    memory.PhotoPath = photoUrl;
 
     await db.SaveChangesAsync();
 
     return Results.Ok(new { photoPath = memory.PhotoPath });
-})
-.DisableAntiforgery();
+});
+
 
 
 app.MapPut("/api/travelmemories/{id:int}", async (
