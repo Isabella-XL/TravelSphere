@@ -596,6 +596,14 @@ protected uploadJournalPhoto(id: number, file: File): void {
     : memory
 );
 
+this.savedPlaces.update(places =>
+  places.map(place =>
+    place.id === String(id)
+      ? { ...place, memory: this.memoryText() }
+      : place
+  )
+);
+
       this.selectedPhoto.set(null);
       this.isUploadingPhoto.set(false);
 
