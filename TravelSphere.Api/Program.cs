@@ -67,6 +67,8 @@ builder.Services.Configure<OpenAIOptions>(
 // Existing app configuration
 var app = builder.Build();
 
+app.UseAntiforgery();
+
 var photoFolder = Path.Combine(
     app.Environment.ContentRootPath,
     "Uploads",
