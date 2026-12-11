@@ -590,6 +590,12 @@ protected uploadJournalPhoto(id: number, file: File): void {
     next: (result) => {
       this.photoPreviewUrl.set(result.photoPath);
 
+      this.memories = this.memories.map(memory =>
+  memory.id === id
+    ? { ...memory, photoPath: result.photoPath }
+    : memory
+);
+
       this.selectedPhoto.set(null);
       this.isUploadingPhoto.set(false);
 
