@@ -7,6 +7,38 @@
 - **Frontend:** https://travelsphere-693x.onrender.com
 - **Backend API:** https://travelsphere-api-2o2l.onrender.com
 
+
+## Architecture
+
+TravelSphere follows a three-tier architecture, with external services integrated through the backend.
+
+```mermaid
+flowchart TB
+    U["User"] --> FE["Angular Frontend<br/>TypeScript · CesiumJS"]
+    FE <-->|"HTTPS / REST API · JSON"| BE["ASP.NET Core Web API<br/>C#"]
+    BE <-->|"Entity Framework Core"| DB[("PostgreSQL")]
+    BE <-->|"Image Upload / Secure URL"| CL["Cloudinary"]
+    BE <-->|"Destination Search"| US["Unsplash API"]
+    BE <-->|"AI Destination Insights"| OA["OpenAI API"]
+```
+
+### Architecture Responsibilities
+
+- **Frontend:** Handles the user interface, interactive globe, destination search and journal interactions.
+- **Backend:** Handles API requests, application logic, validation and external service integrations.
+- **Database:** Stores journal entries, geographic coordinates and photo URLs.
+- **External services:** Provide AI-generated destination information, destination photography and persistent image storage.
+
+## Features
+
+- **Interactive 3D Globe** – Explore the world using CesiumJS.
+- **Destination Search** – Search for locations and navigate directly to them.
+- **Travel Journals** – Create, edit, and save personal journal entries associated with geographic locations.
+- **Photo Uploads** – Upload journal photos and store them permanently using Cloudinary.
+- **Saved Locations** – Display saved journal locations as markers on the globe.
+- **AI Destination Discovery** – Generate destination overviews, highlights, cultural facts, and exploration tips using OpenAI.
+- **Destination Photo Gallery** – Discover real destination photographs using the Unsplash API.
+
 ## Screenshots
 
 ### Interactive 3D Globe
@@ -20,17 +52,6 @@
 
 ### Destination Photo Gallery
 ![Destination Photo Gallery](screenshots/photo-gallery.png)
-
-
-## Features
-
-- **Interactive 3D Globe** – Explore the world using CesiumJS.
-- **Destination Search** – Search for locations and navigate directly to them.
-- **Travel Journals** – Create, edit, and save personal journal entries associated with geographic locations.
-- **Photo Uploads** – Upload journal photos and store them permanently using Cloudinary.
-- **Saved Locations** – Display saved journal locations as markers on the globe.
-- **AI Destination Discovery** – Generate destination overviews, highlights, cultural facts, and exploration tips using OpenAI.
-- **Destination Photo Gallery** – Discover real destination photographs using the Unsplash API.
 
 ## Technology Stack
 
