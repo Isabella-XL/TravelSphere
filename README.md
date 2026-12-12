@@ -7,6 +7,21 @@
 - **Frontend:** https://travelsphere-693x.onrender.com
 - **Backend API:** https://travelsphere-api-2o2l.onrender.com
 
+## Screenshots
+
+### Interactive 3D Globe
+![TravelSphere Globe](screenshots/globe.png)
+
+### Travel Journal
+![Travel Journal](screenshots/journal.png)
+
+### AI Destination Discovery
+![AI Destination Discovery](screenshots/ai-discovery.png)
+
+### Destination Photo Gallery
+![Destination Photo Gallery](screenshots/photo-gallery.png)
+
+
 ## Features
 
 - **Interactive 3D Globe** – Explore the world using CesiumJS.
