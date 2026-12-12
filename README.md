@@ -1,188 +1,188 @@
 # TravelSphere 🌍
 
-An interactive travel application that lets users explore destinations around the world through a 3D globe and document their travel experiences.
+**TravelSphere** is an interactive travel journal and destination discovery application. Explore destinations on a 3D globe, save personal travel journals, upload photos, and discover places through AI-powered insights.
 
-TravelSphere combines geographical exploration, personal travel journaling, and destination discovery in one application.
+## Live Demo
 
-## ✨ Features
+- **Frontend:** https://travelsphere-693x.onrender.com
+- **Backend API:** https://travelsphere-api-2o2l.onrender.com
 
+## Features
 
-### Implemented
-- **Interactive 3D Globe:** Explore the world using CesiumJS.
-- **Location Search:** Search for cities, countries, and landmarks using OpenStreetMap Nominatim.
-- **Travel Journal:** Create and save personal travel entries associated with geographical locations.
-- **Edit Journal Entries:** Update previously saved travel entries.
-- **Database Integration:** Persist travel memories using PostgreSQL.
-- **Destination Photo Discovery:** Browse real destination photographs using the Unsplash API.
-- **AI Destination Insights:** Generate destination overviews and travel information using the OpenAI API.
+- **Interactive 3D Globe** – Explore the world using CesiumJS.
+- **Destination Search** – Search for locations and navigate directly to them.
+- **Travel Journals** – Create, edit, and save personal journal entries associated with geographic locations.
+- **Photo Uploads** – Upload journal photos and store them permanently using Cloudinary.
+- **Saved Locations** – Display saved journal locations as markers on the globe.
+- **AI Destination Discovery** – Generate destination overviews, highlights, cultural facts, and exploration tips using OpenAI.
+- **Destination Photo Gallery** – Discover real destination photographs using the Unsplash API.
 
-### In Development / Planned
-- **Photo Preview:** View destination photographs in a larger format.
-- **Favourite Destinations:** Save and revisit interesting places.
-- **Enhanced Destination Information:** Add more geographical, cultural, and historical details.
-- **Responsive Design:** Improve the experience across desktop, tablet, and mobile devices.
-
-## 🛠️ Tech Stack
+## Technology Stack
 
 | Area | Technology |
 |---|---|
-| Frontend | Angular 22, TypeScript |
-| 3D Visualization | CesiumJS |
+| Frontend | Angular, TypeScript, HTML, CSS |
+| 3D Globe | CesiumJS |
 | Backend | ASP.NET Core Web API |
+| Programming Language | C# |
 | Database | PostgreSQL |
 | ORM | Entity Framework Core |
-| Location Search | OpenStreetMap Nominatim |
-| Photo Discovery | Unsplash API |
 | AI Integration | OpenAI API |
+| Destination Photography | Unsplash API |
+| Image Storage | Cloudinary |
+| Hosting | Render |
 
-## 📁 Project Structure
-
-The frontend and backend are maintained in a single repository.
+## Project Structure
 
 ```text
 travelsphere-client/
-│
 ├── src/
 │   └── app/
 │       ├── services/
-│       └── ...
+│       ├── app.ts
+│       ├── app.html
+│       ├── app.css
+│       └── cesium-config.example.ts
+│
+├── scripts/
+│   └── create-cesium-config.js
 │
 ├── TravelSphere.Api/
-│   ├── Models/
 │   ├── Data/
+│   ├── Models/
+│   ├── Options/
+│   ├── Services/
 │   ├── Migrations/
-│   └── Program.cs
+│   ├── Program.cs
+│   └── TravelSphere.Api.csproj
 │
 ├── package.json
-├── angular.json
 └── README.md
 ```
 
-## 🚀 Getting Started
+## Running Locally
 
 ### Prerequisites
 
-Make sure you have installed:
-
 - Node.js and npm
-- Angular CLI
-- .NET SDK
+- .NET 10 SDK
 - PostgreSQL
+- API credentials for the external services you want to use
 
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repository-url>
+git clone YOUR_GITHUB_REPOSITORY_URL
 cd travelsphere-client
 ```
-### 2. Configure Cesium ion
 
-TravelSphere uses Cesium ion to provide resources for its interactive 3D globe.
+### 2. Configure the Angular application
 
-1. Create an account at https://ion.cesium.com/.
-2. Create an access token with the required permissions.
-3. Copy `src/app/cesium-config.example.ts`.
-4. Rename the copy to `cesium-config.ts`.
-5. Replace the placeholder with your own Cesium ion access token.
+Create your local Cesium configuration using the example file:
 
-The `cesium-config.ts` file is excluded from Git.
+```text
+src/app/cesium-config.example.ts
+```
 
-Never commit your personal access token. Cesium tokens are used in the browser, so restrict their permissions and allowed URLs.
+Create `src/app/cesium-config.ts` with your own Cesium ion access token:
+
+```typescript
+export const CESIUM_ACCESS_TOKEN = 'YOUR_CESIUM_ION_TOKEN';
+```
+
+This configuration file is excluded from Git.
 
 ### 3. Start the Angular frontend
 
-Install dependencies:
+From the repository root:
 
 ```bash
 npm install
-```
-
-Start the development server:
-
-```bash
 npm start
 ```
 
-Open your browser at:
+Open:
 
 ```text
 http://localhost:4200/
 ```
 
-### 4. Configure the database
+### 4. Configure the backend
 
-Make sure PostgreSQL is running and create a database named:
-
-```text
-travelsphere
-```
-
-Configure the backend connection string using ASP.NET Core User Secrets. Do not commit database passwords or other secrets to Git.
-
-### 5. Start the ASP.NET Core backend
-
-Open a second terminal:
+Navigate to the backend project:
 
 ```bash
 cd TravelSphere.Api
 ```
 
-Run the backend:
+Configure local secrets using .NET User Secrets:
 
 ```bash
-dotnet run
+dotnet user-secrets set "ConnectionStrings:TravelSphere" "YOUR_POSTGRESQL_CONNECTION_STRING"
+dotnet user-secrets set "OpenAI:ApiKey" "YOUR_OPENAI_API_KEY"
+dotnet user-secrets set "Unsplash:AccessKey" "YOUR_UNSPLASH_ACCESS_KEY"
+dotnet user-secrets set "Cloudinary:CloudName" "YOUR_CLOUDINARY_CLOUD_NAME"
+dotnet user-secrets set "Cloudinary:ApiKey" "YOUR_CLOUDINARY_API_KEY"
+dotnet user-secrets set "Cloudinary:ApiSecret" "YOUR_CLOUDINARY_API_SECRET"
 ```
 
-The API is available at:
+Never commit API keys, passwords, or other credentials to GitHub.
+
+### 5. Apply database migrations
+
+If setting up a fresh database:
+
+```bash
+dotnet ef database update
+```
+
+### 6. Start the backend
+
+From the backend project directory:
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet .\bin\Debug\net10.0\TravelSphere.Api.dll
+```
+
+The API runs at:
 
 ```text
 http://localhost:5000
 ```
 
-The frontend and backend should run simultaneously in separate terminals.
+Run the frontend and backend in separate terminals.
 
-## 🧪 Testing and Building
+## Deployment
 
-### Frontend
+TravelSphere is deployed using Render.
 
-Run unit tests:
+- The Angular frontend is hosted as a static site.
+- The ASP.NET Core backend runs as a web service.
+- PostgreSQL stores journal entries and location information.
+- Cloudinary stores uploaded journal photos.
+- API credentials are configured through backend environment variables.
+- The Cesium access token is configured through the frontend build environment.
 
-```bash
-npm test
-```
+## Security Notes
 
-Build the Angular application:
+- Keep API keys and secrets out of source control.
+- Use environment variables or .NET User Secrets for sensitive configuration.
+- Do not expose backend API credentials in Angular code.
+- Keep local configuration files excluded from Git.
 
-```bash
-npm run build
-```
+## Future Improvements
 
-### Backend
+Potential enhancements include:
 
-Build the ASP.NET Core project:
+- User authentication and individual accounts.
+- Private journals for different users.
+- Journal photo galleries.
+- Travel routes and itinerary planning.
+- Improved destination recommendations.
 
-```bash
-dotnet build
-```
+## Author
 
-Run backend tests when a test project is available.
+Created by Xiaoxu
 
-## 🌐 External Services
-
-- [CesiumJS](https://cesium.com/platform/cesiumjs/)
-- [OpenStreetMap Nominatim](https://nominatim.org/)
-- [PostgreSQL](https://www.postgresql.org/)
-- [Angular](https://angular.dev/)
-- [ASP.NET Core](https://learn.microsoft.com/aspnet/core/)
-
-Additional external services may be introduced as new features are developed.
-
-## 📌 Project Status
-
-TravelSphere is an ongoing personal development project.
-
-The core globe exploration, location search, travel journaling, destination photo discovery, and AI-powered destination insights are implemented. The project is currently being prepared for deployment, with additional improvements planned for future development.
-
-## 📄 License
-
-This project is currently under development. A license may be added when the project is ready for public distribution.
+Full-stack travel exploration and journaling project.
